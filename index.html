@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>FirstError Tutor — Your first error shouldn't be your last lesson</title>
+    <style>
+      button, select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #fffaf6;
+        --panel: #ffffff;
+        --panel-2: #ffede2;
+        --panel-3: #e2f2f0;
+        --ink: #21303a;
+        --muted: #5d6f7a;
+        --line: #f0ddd0;
+        --coral: #e0522e;
+        --coral-dark: #c23f20;
+        --teal: #0d7a78;
+        --teal-dark: #0a5f5d;
+        --amber: #e99a12;
+        --red-bg: #2b1d22;
+        --red-ink: #ffb4a2;
+        --good: #178a50;
+        --good-bg: #e3f5ea;
+        --bad: #c0392b;
+        --bad-bg: #fdecea;
+        --shadow: 0 10px 30px rgba(190, 90, 50, .12);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #132027;
+          --panel: #1b2d36;
+          --panel-2: #2b2a30;
+          --panel-3: #173a3a;
+          --ink: #f2ece6;
+          --muted: #a9bcc4;
+          --line: #31454f;
+          --coral: #ff7a52;
+          --coral-dark: #ff8f6e;
+          --teal: #2ec4c0;
+          --teal-dark: #5fd8d4;
+          --amber: #f5b84c;
+          --red-bg: #241418;
+          --red-ink: #ffb4a2;
+          --good: #4ade80;
+          --good-bg: #173527;
+          --bad: #ff8a7a;
+          --bad-bg: #3a1f1c;
+          --shadow: 0 10px 30px rgba(0,0,0,.35);
+        }
+      }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+      body {
+        margin: 0; background: var(--bg); color: var(--ink);
+        font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.55; font-size: 16px;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; }
+      code, pre, textarea.code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+      h1, h2, h3 { line-height: 1.15; letter-spacing: -.02em; margin: 0; }
+      p { margin: 0; }
+      a { color: var(--teal-dark); }
+
+      /* ---------- nav ---------- */
+      nav.top {
+        position: sticky; top: 0; z-index: 20;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      nav.top .inner { max-width: 1120px; margin: 0 auto; padding: 8px 20px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+      @media (max-width: 640px) { nav.top a.cta { display: none; } nav.top a { padding: 8px 10px; font-size: .88rem; } nav.top .inner { padding: 6px 12px; gap: 2px; } }
+      nav.top a {
+        color: var(--ink); text-decoration: none; font-weight: 700; font-size: .92rem;
+        padding: 9px 14px; border-radius: 999px; white-space: nowrap; min-height: 40px;
+        display: inline-flex; align-items: center;
+      }
+      nav.top a:hover { background: var(--panel-2); }
+      nav.top a.cta { background: var(--coral); color: #fff; margin-left: auto; }
+      nav.top a.cta:hover { background: var(--coral-dark); }
+
+      /* ---------- hero ---------- */
+      .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; padding: 52px 0 40px; }
+      .eyebrow { display: inline-block; background: var(--panel-3); color: var(--teal-dark); font-weight: 800; font-size: .8rem; padding: 6px 12px; border-radius: 999px; margin-bottom: 16px; }
+      .hero h1 { font-size: clamp(2.1rem, 5.2vw, 3.4rem); font-weight: 900; }
+      .hero h1 .hl { color: var(--coral); }
+      .hero .tagline { font-size: clamp(1.15rem, 2.4vw, 1.4rem); font-weight: 800; margin-top: 14px; }
+      .hero .lede { color: var(--muted); font-size: 1.05rem; margin-top: 12px; max-width: 34rem; }
+      .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+      .btn {
+        appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 800;
+        padding: 13px 22px; border-radius: 14px; min-height: 48px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        text-decoration: none; transition: transform .12s ease, background .12s ease;
+      }
+      .btn:active { transform: scale(.98); }
+      .btn-primary { background: var(--coral); color: #fff; box-shadow: 0 8px 20px rgba(224,82,46,.35); }
+      .btn-primary:hover { background: var(--coral-dark); }
+      .btn-teal { background: var(--teal); color: #fff; }
+      .btn-teal:hover { background: var(--teal-dark); }
+      .btn-ghost { background: var(--panel); color: var(--ink); border: 2px solid var(--line); }
+      .btn-ghost:hover { border-color: var(--coral); }
+      .btn[disabled] { opacity: .45; cursor: default; box-shadow: none; }
+      .steps { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 28px; }
+      .step { display: flex; gap: 10px; align-items: flex-start; max-width: 11rem; }
+      .step .n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--amber); color: #fff; font-weight: 900; display: grid; place-items: center; font-size: .95rem; }
+      .step b { display: block; font-size: .95rem; }
+      .step span { color: var(--muted); font-size: .85rem; line-height: 1.35; display: block; }
+
+      .hero-demo { position: relative; }
+      .err-card { background: var(--red-bg); color: var(--red-ink); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); transform: rotate(-1.2deg); }
+      .err-card .dots { display: flex; gap: 6px; margin-bottom: 12px; }
+      .err-card .dots i { width: 11px; height: 11px; border-radius: 50%; background: #5a3a42; display: block; }
+      .err-card .dots i:first-child { background: #e0522e; }
+      .err-card pre { margin: 0; font-size: .86rem; line-height: 1.6; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+      .err-card .caret { color: #ffd166; font-weight: 700; }
+      .demo-arrow { text-align: center; font-size: 1.6rem; color: var(--coral); margin: 6px 0; font-weight: 900; }
+      .fix-card { background: var(--panel); border: 2px solid var(--panel-3); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); transform: rotate(.8deg); }
+      .fix-card .who { font-weight: 900; color: var(--teal-dark); font-size: .9rem; margin-bottom: 6px; }
+      .fix-card p { font-size: .98rem; }
+      .fix-card code { background: var(--panel-3); padding: 1px 7px; border-radius: 6px; font-size: .9em; }
+
+      /* ---------- sections ---------- */
+      section { padding: 34px 0 8px; }
+      section, .result, .quiz, .plan-out { scroll-margin-top: 108px; }
+      .sec-head { max-width: 44rem; margin-bottom: 22px; }
+      .sec-head h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); font-weight: 900; }
+      .sec-head p { color: var(--muted); margin-top: 8px; }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+
+      /* ---------- analyzer ---------- */
+      .samples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; align-items: center; }
+      .samples .lbl { font-weight: 800; font-size: .9rem; margin-right: 2px; }
+      .chip {
+        appearance: none; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 700;
+        background: var(--panel-2); color: var(--ink); border: 2px solid transparent;
+        padding: 9px 14px; border-radius: 999px; min-height: 42px;
+      }
+      .chip:hover { border-color: var(--coral); }
+      .chip.active { background: var(--coral); color: #fff; }
+      .analyzer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .field label { display: block; font-weight: 800; margin-bottom: 8px; font-size: .95rem; }
+      .field label span { color: var(--muted); font-weight: 600; font-size: .85rem; }
+      textarea.code {
+        width: 100%; min-height: 168px; resize: vertical; font-size: .9rem; line-height: 1.55;
+        background: var(--bg); color: var(--ink); border: 2px solid var(--line);
+        border-radius: 14px; padding: 14px; outline: none;
+      }
+      textarea.code:focus { border-color: var(--teal); }
+      .analyzer-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
+      .privacy-note { color: var(--muted); font-size: .86rem; }
+
+      .result { margin-top: 22px; display: none; }
+      .result.show { display: block; animation: pop .35s ease; }
+      @keyframes pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      .result-top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+      .err-badge { display: inline-flex; align-items: center; gap: 10px; background: var(--bad-bg); color: var(--bad); font-weight: 900; padding: 10px 16px; border-radius: 999px; font-size: 1.02rem; }
+      .confidence { min-width: 210px; flex: 1; max-width: 320px; }
+      .confidence .clabel { font-size: .82rem; font-weight: 800; color: var(--muted); display: flex; justify-content: space-between; }
+      .bar { height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+      .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--teal)); border-radius: 999px; transition: width .6s ease; }
+      .result h3 { font-size: 1.35rem; font-weight: 900; margin-top: 18px; }
+      .result .detail { color: var(--muted); margin-top: 4px; }
+      .explain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+      .explain-box { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+      .explain-box h4 { margin: 0 0 6px; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--teal-dark); }
+      .explain-box p { font-size: .97rem; }
+      .line-callout { margin-top: 16px; background: var(--red-bg); color: var(--red-ink); border-radius: 14px; padding: 14px 18px; font-size: .92rem; overflow-x: auto; }
+      .line-callout .ln { color: #ffd166; font-weight: 800; }
+      .fixed-box { margin-top: 16px; background: var(--panel-3); border-radius: 14px; padding: 16px 18px; }
+      .fixed-box h4 { margin: 0 0 8px; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--teal-dark); }
+      .fixed-box pre { margin: 0; font-size: .92rem; line-height: 1.6; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+      .result-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; align-items: center; }
+      .runner-up { color: var(--muted); font-size: .88rem; margin-top: 14px; }
+
+      /* ---------- quiz ---------- */
+      .quiz { margin-top: 22px; display: none; border-top: 2px dashed var(--line); padding-top: 22px; }
+      .quiz.show { display: block; animation: pop .35s ease; }
+      .quiz-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--muted); font-weight: 800; font-size: .88rem; margin-bottom: 10px; }
+      .quiz-q { font-size: 1.12rem; font-weight: 800; margin-bottom: 14px; white-space: pre-wrap; }
+      .quiz-q code { background: var(--panel-2); padding: 1px 7px; border-radius: 6px; font-size: .92em; }
+      .options { display: grid; gap: 10px; }
+      .opt {
+        appearance: none; cursor: pointer; font: inherit; text-align: left;
+        background: var(--bg); color: var(--ink); border: 2px solid var(--line);
+        border-radius: 14px; padding: 13px 16px; min-height: 50px; font-weight: 650;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .93rem;
+        white-space: pre-wrap; word-break: break-word;
+      }
+      .opt:hover:not([disabled]) { border-color: var(--teal); }
+      .opt.correct { background: var(--good-bg); border-color: var(--good); color: var(--ink); }
+      .opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--ink); }
+      .opt[disabled] { cursor: default; opacity: .85; }
+      .feedback { display: none; margin-top: 14px; border-radius: 14px; padding: 14px 18px; font-size: .97rem; }
+      .feedback.show { display: block; animation: pop .3s ease; }
+      .feedback.good { background: var(--good-bg); }
+      .feedback.bad { background: var(--bad-bg); }
+      .feedback b { display: block; margin-bottom: 2px; }
+      .quiz-actions { margin-top: 16px; display: none; }
+      .quiz-actions.show { display: block; }
+
+      /* ---------- mastery ---------- */
+      .mastery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .m-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+      .m-card .m-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+      .m-card h3 { font-size: 1.02rem; font-weight: 900; }
+      .m-pct { font-weight: 900; color: var(--teal-dark); font-variant-numeric: tabular-nums; }
+      .m-card .bar { background: var(--panel-2); height: 12px; }
+      .m-level { color: var(--muted); font-size: .86rem; font-weight: 700; }
+      .m-card .btn { margin-top: auto; padding: 10px 14px; min-height: 44px; font-size: .92rem; }
+      .recommend { margin-top: 18px; background: var(--panel-3); border-radius: var(--radius); padding: 18px 22px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+      .recommend .ric { font-size: 1.7rem; }
+      .recommend p { flex: 1; min-width: 220px; }
+
+      /* ---------- boundary ---------- */
+      .boundary-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 22px; align-items: start; }
+      .rules-box { background: var(--red-bg); color: #f5e9e2; border-radius: 14px; padding: 16px 18px; }
+      .rules-box h4 { margin: 0 0 8px; font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: #ffd166; }
+      .rules-box pre { margin: 0; font-size: .92rem; line-height: 1.65; overflow-x: auto; white-space: pre-wrap; }
+      .drill-score { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 800; color: var(--muted); font-size: .92rem; margin-bottom: 14px; }
+      .drill-score b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+      /* ---------- plan ---------- */
+      .plan-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 26px; align-items: start; }
+      .plan-controls label.date-lbl { display: block; font-weight: 800; margin-bottom: 8px; }
+      input[type="date"] {
+        font: inherit; font-weight: 700; color: var(--ink); background: var(--bg);
+        border: 2px solid var(--line); border-radius: 12px; padding: 11px 14px; width: 100%;
+      }
+      input[type="date"]:focus { border-color: var(--teal); outline: none; }
+      .conf-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+      .conf-row:last-of-type { border-bottom: 0; }
+      .conf-row label { font-weight: 750; font-size: .95rem; }
+      .conf-val { font-weight: 800; color: var(--teal-dark); font-size: .86rem; text-align: right; min-width: 6.2rem; }
+      .conf-row input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--coral); min-height: 36px; margin: 0; }
+      .plan-out { display: none; }
+      .plan-out.show { display: block; animation: pop .35s ease; }
+      .plan-summary { background: var(--panel-3); border-radius: 14px; padding: 14px 18px; font-weight: 700; margin-bottom: 16px; }
+      .day { display: grid; grid-template-columns: 92px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+      .day:last-child { border-bottom: 0; }
+      .day .when { font-weight: 900; font-size: .9rem; }
+      .day .when span { display: block; color: var(--muted); font-weight: 700; font-size: .8rem; }
+      .day h4 { margin: 0 0 4px; font-size: 1rem; }
+      .day ul { margin: 0; padding-left: 1.15rem; color: var(--muted); font-size: .93rem; }
+      .day.exam-day h4 { color: var(--coral); }
+      .plan-empty { color: var(--muted); border: 2px dashed var(--line); border-radius: 14px; padding: 26px 22px; text-align: center; }
+
+      footer { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 24px; color: var(--muted); font-size: .9rem; display: grid; gap: 6px; }
+      footer b { color: var(--ink); }
+
+      @media (max-width: 860px) {
+        .hero { grid-template-columns: 1fr; padding-top: 36px; gap: 30px; }
+        .analyzer-grid, .explain-grid, .boundary-grid, .plan-grid { grid-template-columns: 1fr; }
+        .mastery-grid { grid-template-columns: 1fr 1fr; }
+        .card { padding: 18px; }
+      }
+      @media (max-width: 540px) {
+        .mastery-grid { grid-template-columns: 1fr; }
+        .day { grid-template-columns: 1fr; gap: 4px; }
+        .confidence { max-width: none; }
+        .steps { gap: 12px; }
+        .step { max-width: none; flex: 1 1 40%; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="top" aria-label="Sections">
+      <div class="inner">
+        <a href="#analyzer">Analyzer</a>
+        <a href="#mastery">Mastery</a>
+        <a href="#boundary">Boundary Lab</a>
+        <a href="#plan">Study Plan</a>
+        <a class="cta" href="#analyzer">Try a sample ↓</a>
+      </div>
+    </nav>
+
+    <div class="wrap">
+      <!-- ================= HERO ================= -->
+      <header class="hero">
+        <div>
+          <span class="eyebrow">For absolute beginners learning Python</span>
+          <h1>First<span class="hl">Error</span> Tutor</h1>
+          <p class="tagline">Your first error shouldn't be your last lesson.</p>
+          <p class="lede">
+            Most beginners don't quit because coding is hard. They quit at the first wall of red text
+            they can't read. FirstError Tutor finds the <strong>first thing that actually broke</strong>,
+            explains it in plain English — no jargon, no just-giving-you-the-answer — then checks you
+            really got it with a 3-question quiz that adapts to you.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#analyzer">Paste my error</a>
+            <button class="btn btn-ghost" type="button" id="heroSampleBtn">See it work in 5 seconds</button>
+          </div>
+          <div class="steps">
+            <div class="step"><span class="n">1</span><div><b>Paste</b><span>Your code, the red error, or both.</span></div></div>
+            <div class="step"><span class="n">2</span><div><b>Understand</b><span>What broke, why, and the exact line.</span></div></div>
+            <div class="step"><span class="n">3</span><div><b>Practice</b><span>A tiny adaptive quiz locks it in.</span></div></div>
+          </div>
+        </div>
+        <div class="hero-demo" aria-hidden="true">
+          <div class="err-card">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <pre>Traceback (most recent call last):
+  File "homework.py", line 2
+    if score &gt;= 60
+                 <span class="caret">^</span>
+SyntaxError: expected ':'</pre>
+          </div>
+          <div class="demo-arrow">↓</div>
+          <div class="fix-card">
+            <p class="who">FirstError Tutor says:</p>
+            <p>Almost there! An <code>if</code> line is a question, and Python needs a colon
+            <code>:</code> at the end to know the answer-block is coming. Add it:
+            <code>if score &gt;= 60:</code> — that's the whole fix. 🎉</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= ANALYZER ================= -->
+      <section id="analyzer">
+        <div class="sec-head">
+          <h2>1 · Paste your error</h2>
+          <p>Our in-browser classifier recognizes 14 of the most common beginner Python errors.
+             Paste your code, the traceback, or both — or tap a sample to see it instantly.</p>
+        </div>
+        <div class="card">
+          <div class="samples" id="sampleChips">
+            <span class="lbl">Try a sample:</span>
+          </div>
+          <div class="analyzer-grid">
+            <div class="field">
+              <label for="codeInput">Your Python code <span>(optional, but helps)</span></label>
+              <textarea class="code" id="codeInput" spellcheck="false" placeholder="score = 75&#10;if score &gt;= 60&#10;    print(&quot;Pass&quot;)"></textarea>
+            </div>
+            <div class="field">
+              <label for="traceInput">The red error message <span>(traceback)</span></label>
+              <textarea class="code" id="traceInput" spellcheck="false" placeholder="Traceback (most recent call last):&#10;  File &quot;main.py&quot;, line 2&#10;SyntaxError: expected ':'"></textarea>
+            </div>
+          </div>
+          <div class="analyzer-actions">
+            <button class="btn btn-primary" type="button" id="analyzeBtn">Explain my error</button>
+            <button class="btn btn-ghost" type="button" id="clearBtn">Clear</button>
+            <span class="privacy-note">🔒 Everything runs in your browser — your code never leaves this page.</span>
+          </div>
+
+          <div class="result" id="resultPanel" aria-live="polite">
+            <div class="result-top">
+              <span class="err-badge" id="errBadge">SyntaxError</span>
+              <div class="confidence">
+                <div class="clabel"><span>How sure are we?</span><span id="confPct">—</span></div>
+                <div class="bar"><i id="confBar"></i></div>
+              </div>
+            </div>
+            <h3 id="resultTitle"></h3>
+            <p class="detail" id="resultDetail"></p>
+            <div class="line-callout" id="lineCallout" style="display:none"></div>
+            <div class="explain-grid">
+              <div class="explain-box">
+                <h4>What happened</h4>
+                <p id="whatText"></p>
+              </div>
+              <div class="explain-box">
+                <h4>Why Python complains</h4>
+                <p id="whyText"></p>
+              </div>
+            </div>
+            <div class="fixed-box">
+              <h4>The smallest possible fix</h4>
+              <pre id="fixedExample"></pre>
+            </div>
+            <p class="runner-up" id="runnerUp"></p>
+            <div class="result-cta">
+              <button class="btn btn-teal" type="button" id="startQuizBtn">Check I got it — 3 quick questions</button>
+              <span class="privacy-note" id="quizConceptNote"></span>
+            </div>
+
+            <!-- quiz -->
+            <div class="quiz" id="quizPanel">
+              <div class="quiz-meta">
+                <span id="quizProgress">Question 1 of 3</span>
+                <span id="quizDifficulty"></span>
+              </div>
+              <p class="quiz-q" id="quizQuestion"></p>
+              <div class="options" id="quizOptions"></div>
+              <div class="feedback" id="quizFeedback"></div>
+              <div class="quiz-actions" id="quizActions">
+                <button class="btn btn-primary" type="button" id="quizNextBtn">Next question →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MASTERY ================= -->
+      <section id="mastery">
+        <div class="sec-head">
+          <h2>2 · Your mastery map</h2>
+          <p>Every concept starts at the same 20% baseline estimate. Each quiz or drill answer updates a
+             simple knowledge-tracing model, so the map quickly becomes <em>yours</em> — and practice
+             always targets your weakest concept, not random topics.</p>
+        </div>
+        <div class="mastery-grid" id="masteryGrid"></div>
+        <div class="recommend">
+          <span class="ric" aria-hidden="true">🧭</span>
+          <p id="recommendText"></p>
+          <button class="btn btn-teal" type="button" id="recommendBtn">Practice it now</button>
+        </div>
+      </section>
+
+      <!-- ================= BOUNDARY LAB ================= -->
+      <section id="boundary">
+        <div class="sec-head">
+          <h2>3 · Boundary Lab</h2>
+          <p>The #1 beginner exam trap isn't hard code — it's the edge case. Is exactly 1.0 "Light"
+             or "Heavy"? Is 60 a pass? Drill the boundaries until they're automatic.</p>
+        </div>
+        <div class="card">
+          <div class="drill-score">
+            <span>Drill <b id="drillPos">1 / 8</b></span>
+            <span>Score <b id="drillScore">0</b></span>
+            <span>Streak <b id="drillStreak">0 🔥</b></span>
+          </div>
+          <div class="boundary-grid">
+            <div class="rules-box">
+              <h4>The rules</h4>
+              <pre id="drillRules"></pre>
+            </div>
+            <div>
+              <p class="quiz-q" id="drillQuestion"></p>
+              <div class="options" id="drillOptions"></div>
+              <div class="feedback" id="drillFeedback"></div>
+              <div class="quiz-actions" id="drillActions">
+                <button class="btn btn-primary" type="button" id="drillNextBtn">Next drill →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STUDY PLAN ================= -->
+      <section id="plan">
+        <div class="sec-head">
+          <h2>4 · Exam study plan</h2>
+          <p>Pick your exam date and rate your confidence. We combine that with your mastery map
+             and build a day-by-day plan that spends the most time where you're weakest.</p>
+        </div>
+        <div class="card">
+          <div class="plan-grid">
+            <div class="plan-controls">
+              <label class="date-lbl" for="examDate">📅 Exam date</label>
+              <input type="date" id="examDate" />
+              <p style="font-weight:800;margin:20px 0 2px">How confident do you feel?</p>
+              <div id="confRows"></div>
+              <button class="btn btn-primary" type="button" id="planBtn" style="margin-top:18px;width:100%">Build my plan</button>
+            </div>
+            <div>
+              <div class="plan-empty" id="planEmpty">
+                <p style="font-size:2rem;margin-bottom:6px" aria-hidden="true">🗓️</p>
+                <p>Your day-by-day plan will appear here.<br />Weakest topics get the most days — that's the whole trick.</p>
+              </div>
+              <div class="plan-out" id="planOut" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p><b>Built for ForgeHacks December 2026 · AI + Education</b></p>
+        <p>FirstError Tutor was built with AI assistance. The error classifier, adaptive quizzes,
+           knowledge-tracing model and study-plan generator all run entirely in your browser —
+           no accounts, no API keys, and nothing you paste ever leaves this page.</p>
+        <p>Remember: an error message isn't Python judging you. It's Python pointing at the exact
+           spot that needs love. 💛</p>
+      </footer>
+    </div>
+    <script>
+    "use strict";
+
+    /* ============================================================
+       Concepts + mastery (knowledge-tracing state, in-memory only)
+       ============================================================ */
+    var CONCEPTS = [
+      { id: "variables",    name: "Variables & Types",       icon: "📦", mastery: 20 },
+      { id: "conditionals", name: "Conditionals & Boundaries", icon: "🔀", mastery: 20 },
+      { id: "loops",        name: "Loops",                   icon: "🔁", mastery: 20 },
+      { id: "lists",        name: "Lists",                   icon: "📋", mastery: 20 },
+      { id: "dicts",        name: "Dictionaries",            icon: "🗂️", mastery: 20 },
+      { id: "functions",    name: "Functions",               icon: "🧩", mastery: 20 }
+    ];
+    function conceptById(id) {
+      for (var i = 0; i < CONCEPTS.length; i++) if (CONCEPTS[i].id === id) return CONCEPTS[i];
+      return CONCEPTS[0];
+    }
+    /* Simple BKT-flavoured update: correct answers pull mastery toward
+       100 (diminishing gains), wrong answers pull it down gently. */
+    var totalAnswered = 0;
+    function updateMastery(id, correct) {
+      totalAnswered++;
+      var c = conceptById(id);
+      if (correct) c.mastery = Math.min(98, c.mastery + (100 - c.mastery) * 0.20);
+      else c.mastery = Math.max(5, c.mastery - c.mastery * 0.12 - 2);
+      renderMastery();
+    }
+    function levelLabel(m) {
+      if (m < 30) return "🌱 Just starting";
+      if (m < 55) return "🌿 Getting the idea";
+      if (m < 78) return "🌳 Fairly solid";
+      return "🏆 Exam-ready";
+    }
+    function weakestConcept() {
+      var w = CONCEPTS[0];
+      CONCEPTS.forEach(function (c) { if (c.mastery < w.mastery) w = c; });
+      return w;
+    }
+
+    /* ============================================================
+       Error knowledge base — 14 common beginner error types.
+       patterns: [regex, weight, scope]  scope: trace | code | both
+       ============================================================ */
+    var ERRORS = [
+      {
+        id: "missing-colon", name: "SyntaxError — missing colon", concept: "conditionals",
+        title: "You're missing a colon at the end of the line",
+        what: "A line that starts a block — if, elif, else, for, while, def — must end with a colon (:). Yours doesn't, so Python reached the end of the line still waiting for it.",
+        why: "The colon is Python's way of saying \"here comes the indented block that belongs to this line.\" Without it, Python can't tell where the condition ends and the instructions begin.",
+        fixed: "score = 75\nif score >= 60:      # <-- colon added\n    print(\"Pass\")",
+        patterns: [
+          [/expected ':'/i, 30, "trace"],
+          [/SyntaxError/i, 4, "trace"]
+        ]
+      },
+      {
+        id: "equals-vs-compare", name: "SyntaxError — = instead of ==", concept: "conditionals",
+        title: "One equals sign assigns, two equals signs compare",
+        what: "Inside an if or while condition you used a single = . That means \"put this value in the box\" — but a condition needs to ask a question: \"are these equal?\" That's == with two equals signs.",
+        why: "Python keeps = (assignment) and == (comparison) strictly separate so you can't accidentally overwrite a variable while trying to check it. This is probably the most common beginner typo in existence — everyone does it.",
+        fixed: "x = 5            # =  puts 5 into x\nif x == 5:      # == asks: is x equal to 5?\n    print(\"yes\")",
+        patterns: [
+          [/invalid syntax/i, 6, "trace"],
+          [/SyntaxError/i, 4, "trace"],
+          [/cannot assign to/i, 20, "trace"]
+        ]
+      },
+      {
+        id: "unclosed", name: "SyntaxError — unclosed bracket or quote", concept: "variables",
+        title: "Something was opened but never closed",
+        what: "A bracket ( [ { or a quote \" ' was opened and Python reached the end of your code still waiting for its partner. It read to the very end and gave up.",
+        why: "Python matches brackets and quotes in pairs. One missing closer makes everything after it part of the same unfinished thought — which is why the error often points at the last line, not the line with the actual mistake. Look above the reported line!",
+        fixed: "print(\"Hello\")        # quote AND bracket closed\nnums = [1, 2, 3]     # ] closes the list",
+        patterns: [
+          [/unexpected EOF/i, 30, "trace"],
+          [/unterminated string/i, 30, "trace"],
+          [/EOF while scanning/i, 30, "trace"],
+          [/was never closed/i, 30, "trace"],
+          [/EOL while scanning/i, 26, "trace"]
+        ]
+      },
+      {
+        id: "indentation", name: "IndentationError", concept: "conditionals",
+        title: "The indentation (spaces at line start) is off",
+        what: "Python uses indentation to decide which lines belong together — there are no curly braces. A block after if/for/def must be indented, and lines at the same level must line up exactly.",
+        why: "If a line is indented when Python doesn't expect it (or not indented when it does), Python literally cannot tell which block the line belongs to, so it stops. Mixing tabs and spaces causes the same error — pick 4 spaces and stick with it.",
+        fixed: "if score >= 60:\n    print(\"Pass\")   # 4 spaces: inside the if\nprint(\"Done\")       # no spaces: outside the if",
+        patterns: [
+          [/IndentationError/i, 30, "trace"],
+          [/expected an indented block/i, 30, "trace"],
+          [/unexpected indent/i, 28, "trace"],
+          [/unindent does not match/i, 28, "trace"],
+          [/inconsistent use of tabs/i, 28, "trace"]
+        ]
+      },
+      {
+        id: "name-error", name: "NameError", concept: "variables",
+        title: "Python doesn't know that name (yet)",
+        what: "You used a variable name that Python has never seen. Usually it's a typo (totla instead of total), different capitalisation (Score vs score), or the variable is created later in the code than where you use it.",
+        why: "Python reads top to bottom. A name only exists after the line that creates it has run, and names are case-sensitive: score, Score and SCORE are three different boxes.",
+        fixed: "total = 10 + 5     # create it first...\nprint(total)       # ...then use the exact same spelling",
+        patterns: [
+          [/NameError/i, 30, "trace"],
+          [/is not defined/i, 26, "trace"],
+          [/did you mean/i, 10, "trace"]
+        ]
+      },
+      {
+        id: "str-plus-int", name: "TypeError — text + number", concept: "variables",
+        title: "You can't add text and a number directly",
+        what: "One side of the + is text (a string, in quotes) and the other is a number. Python refuses to guess whether you wanted maths (5 + 3 = 8) or gluing text (\"5\" + \"3\" = \"53\").",
+        why: "This often happens with input(): whatever the user types comes back as text, even if they typed digits. Convert it first with int() or float(), or convert the number to text with str() if you really want to glue.",
+        fixed: "age = int(input(\"Age: \"))   # int() turns \"20\" into 20\nprint(age + 1)              # now the maths works",
+        patterns: [
+          [/can only concatenate str/i, 30, "trace"],
+          [/unsupported operand type\(s\) for \+: 'str'/i, 30, "trace"],
+          [/unsupported operand type\(s\) for \+.*'int'.*'str'/i, 28, "trace"],
+          [/must be str, not int/i, 26, "trace"]
+        ]
+      },
+      {
+        id: "value-parse", name: "ValueError — can't convert that text", concept: "variables",
+        title: "That text can't become a number",
+        what: "int() or float() was given text that isn't a number — like int(\"hello\") or int(\"3.5\"). The conversion itself is fine; the value just doesn't fit.",
+        why: "int() only accepts whole-number text like \"42\" or \"-7\". Decimals need float() first, and letters or empty input will always fail. In real programs you'd check the input before converting.",
+        fixed: "x = int(\"42\")       # works: 42\n# int(\"3.5\") fails -> use float(\"3.5\") instead\ny = float(\"3.5\")    # works: 3.5",
+        patterns: [
+          [/ValueError/i, 18, "trace"],
+          [/invalid literal for int/i, 30, "trace"],
+          [/could not convert string to float/i, 30, "trace"]
+        ]
+      },
+      {
+        id: "index-error", name: "IndexError — list index out of range", concept: "lists",
+        title: "You asked for a position that doesn't exist",
+        what: "The list doesn't have an item at that index. Remember: counting starts at 0, so a list of 3 items has indexes 0, 1, 2 — index 3 is already too far.",
+        why: "Off-by-one is the classic cause: using len(my_list) as an index (that's one past the end), or a loop that runs one time too many. The last item is always at index len(my_list) - 1, or simply my_list[-1].",
+        fixed: "fruits = [\"apple\", \"pear\", \"plum\"]\nprint(fruits[0])    # apple (first)\nprint(fruits[-1])   # plum (last, safely)",
+        patterns: [
+          [/IndexError/i, 30, "trace"],
+          [/list index out of range/i, 30, "trace"],
+          [/string index out of range/i, 28, "trace"],
+          [/tuple index out of range/i, 28, "trace"]
+        ]
+      },
+      {
+        id: "key-error", name: "KeyError — key not in dictionary", concept: "dicts",
+        title: "That key isn't in the dictionary",
+        what: "You looked up a key that the dictionary doesn't contain. Check the spelling and capitalisation — \"Name\" and \"name\" are different keys — or the key was never added in the first place.",
+        why: "Square brackets d[\"key\"] insist the key exists and crash if it doesn't. When a key might be missing, .get(\"key\") returns None instead of crashing, so you can handle it gracefully.",
+        fixed: "person = {\"name\": \"Ana\", \"age\": 20}\nprint(person[\"name\"])        # Ana\nprint(person.get(\"city\"))    # None, no crash",
+        patterns: [
+          [/KeyError/i, 30, "trace"]
+        ]
+      },
+      {
+        id: "zero-division", name: "ZeroDivisionError", concept: "variables",
+        title: "You divided by zero",
+        what: "Somewhere a division (or % remainder) had 0 on the right side. Often the denominator is a variable that happened to be 0 — like an average over an empty list of scores.",
+        why: "Division by zero has no meaningful answer in maths, so Python stops rather than inventing one. The fix is to check before dividing: if the denominator could be 0, handle that case separately.",
+        fixed: "if count != 0:\n    average = total / count\nelse:\n    average = 0        # nobody scored yet",
+        patterns: [
+          [/ZeroDivisionError/i, 30, "trace"],
+          [/division by zero/i, 28, "trace"],
+          [/modulo by zero/i, 28, "trace"]
+        ]
+      },
+      {
+        id: "attribute-error", name: "AttributeError", concept: "lists",
+        title: "That thing doesn't have that method",
+        what: "You called a method or attribute that doesn't exist on that type of value — like .append() on a string, or a misspelled method name like .appedn().",
+        why: "Each type has its own toolbox: lists have .append(), strings have .upper(), numbers have neither. The error message tells you the type and the name it couldn't find — check both: is the value the type you think it is, and is the spelling right?",
+        fixed: "nums = [1, 2]\nnums.append(3)     # lists can append: [1, 2, 3]\n# \"hi\".append(\"!\")  <- strings can't do this",
+        patterns: [
+          [/AttributeError/i, 30, "trace"],
+          [/has no attribute/i, 28, "trace"]
+        ]
+      },
+      {
+        id: "module-not-found", name: "ModuleNotFoundError", concept: "functions",
+        title: "Python can't find that module",
+        what: "The import at the top names a module Python doesn't have. Either it's misspelled (import maths instead of import math), or it's a third-party library that needs installing first.",
+        why: "import only works for built-in modules and libraries installed on this computer. On school/lab machines you often can't install anything — check the spelling first, it's the cause most of the time.",
+        fixed: "import math            # built in, always works\nprint(math.sqrt(16))   # 4.0",
+        patterns: [
+          [/ModuleNotFoundError/i, 30, "trace"],
+          [/No module named/i, 28, "trace"],
+          [/ImportError/i, 20, "trace"]
+        ]
+      },
+      {
+        id: "missing-argument", name: "TypeError — wrong number of arguments", concept: "functions",
+        title: "The function got the wrong number of inputs",
+        what: "You called a function with too many or too few arguments. If you defined def greet(name): then greet() is missing its name, and greet(\"Ana\", \"Bo\") has one too many.",
+        why: "A function definition is a contract: the parameters in the brackets are exactly what every call must supply (unless they have default values). Count the brackets in the def line and the brackets in the call — they must match.",
+        fixed: "def greet(name):        # expects 1 input\n    print(\"Hi\", name)\n\ngreet(\"Ana\")            # gives exactly 1",
+        patterns: [
+          [/missing \d+ required positional argument/i, 30, "trace"],
+          [/takes \d+ positional arguments? but \d+ (was|were) given/i, 30, "trace"],
+          [/takes no arguments/i, 26, "trace"]
+        ]
+      },
+      {
+        id: "not-callable", name: "TypeError — not callable / bad operation", concept: "functions",
+        title: "You used a value like a function (or an operation it doesn't support)",
+        what: "Something like x() where x is a number or list, not a function — often because you reused a built-in name (list = [1,2] then list(...)) or forgot an operator, writing 2(x+1) instead of 2*(x+1).",
+        why: "In maths, 2(x+1) implies multiplication. In Python, brackets right after a value mean \"call this as a function\". If the value isn't a function, Python stops. Add the * for multiplication, and avoid naming variables list, str, print or sum.",
+        fixed: "x = 3\nprint(2 * (x + 1))    # explicit * for multiply: 8",
+        patterns: [
+          [/not callable/i, 30, "trace"],
+          [/unsupported operand/i, 14, "trace"],
+          [/object is not subscriptable/i, 26, "trace"],
+          [/object is not iterable/i, 24, "trace"]
+        ]
+      }
+    ];
+
+    var SAMPLES = [
+      {
+        label: "😬 Missing colon",
+        code: "score = 75\nif score >= 60\n    print(\"Pass\")\nelse:\n    print(\"Try again\")",
+        trace: "Traceback (most recent call last):\n  File \"main.py\", line 2\n    if score >= 60\n                   ^\nSyntaxError: expected ':'"
+      },
+      {
+        label: "🔤 NameError typo",
+        code: "total = 10 + 5\nprint(totla)",
+        trace: "Traceback (most recent call last):\n  File \"main.py\", line 2, in <module>\n    print(totla)\nNameError: name 'totla' is not defined. Did you mean: 'total'?"
+      },
+      {
+        label: "🧮 Text + number",
+        code: "age = input(\"Your age: \")\nprint(age + 1)",
+        trace: "Traceback (most recent call last):\n  File \"main.py\", line 2, in <module>\n    print(age + 1)\nTypeError: can only concatenate str (not \"int\") to str"
+      },
+      {
+        label: "📋 Index too far",
+        code: "fruits = [\"apple\", \"pear\", \"plum\"]\nprint(fruits[3])",
+        trace: "Traceback (most recent call last):\n  File \"main.py\", line 2, in <module>\n    print(fruits[3])\nIndexError: list index out of range"
+      },
+      {
+        label: "⚖️ = vs ==",
+        code: "x = 5\nif x = 5:\n    print(\"x is five\")",
+        trace: "Traceback (most recent call last):\n  File \"main.py\", line 2\n    if x = 5:\n       ^^^^^^\nSyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?"
+      },
+      {
+        label: "↹ Indentation",
+        code: "for i in range(3):\nprint(i)",
+        trace: "Traceback (most recent call last):\n  File \"main.py\", line 2\n    print(i)\n    ^^^^^\nIndentationError: expected an indented block after 'for' statement on line 1"
+      }
+    ];
+
+    /* ---------- code-shape heuristics (work even with no traceback) ---------- */
+    function codeHeuristics(code) {
+      var hits = []; /* {id, score, line} line is 1-based */
+      var lines = code.split("\n");
+      var i, line, trimmed;
+      for (i = 0; i < lines.length; i++) {
+        line = lines[i];
+        trimmed = line.trim();
+        if (!trimmed || trimmed.charAt(0) === "#") continue;
+        /* block starter without colon */
+        if (/^(if|elif|for|while|def|class|with|try|except|finally)\b/.test(trimmed) &&
+            trimmed.charAt(trimmed.length - 1) !== ":" &&
+            trimmed.indexOf(":") === -1) {
+          hits.push({ id: "missing-colon", score: 22, line: i + 1 });
+        }
+        if (/^else\b/.test(trimmed) && trimmed.charAt(trimmed.length - 1) !== ":") {
+          hits.push({ id: "missing-colon", score: 22, line: i + 1 });
+        }
+        /* single = inside a condition */
+        if (/^(if|elif|while)\b/.test(trimmed) && /[^=<>!]=[^=]/.test(trimmed) &&
+            trimmed.indexOf("==") === -1) {
+          hits.push({ id: "equals-vs-compare", score: 26, line: i + 1 });
+        }
+        /* tab indentation mixed in */
+        if (/^\t/.test(line) && code.indexOf("\n    ") !== -1) {
+          hits.push({ id: "indentation", score: 14, line: i + 1 });
+        }
+        /* line after a colon-line that isn't indented */
+        if (i > 0) {
+          var prev = lines[i - 1].trim();
+          if (/^(if|elif|else|for|while|def|class|try|except|finally|with)\b/.test(prev) &&
+              prev.charAt(prev.length - 1) === ":" &&
+              !/^\s/.test(line) && trimmed) {
+            hits.push({ id: "indentation", score: 20, line: i + 1 });
+          }
+        }
+        /* input() result used in arithmetic without int()/float() */
+        var m = trimmed.match(/^(\w+)\s*=\s*input\s*\(/);
+        if (m) {
+          var rest = lines.slice(i + 1).join("\n");
+          var useRe = new RegExp("\\b" + m[1] + "\\s*[+\\-*/]");
+          var convRe = new RegExp("\\b(int|float)\\(\\s*" + m[1] + "\\b");
+          if (useRe.test(rest) && !convRe.test(rest)) {
+            hits.push({ id: "str-plus-int", score: 16, line: i + 1 });
+          }
+        }
+        /* implicit multiplication like 2(x+1) */
+        if (/\d\s*\(/.test(trimmed) && !/^\s*(if|while|print|range|len|int|float|str|input)\b/.test(trimmed)) {
+          hits.push({ id: "not-callable", score: 10, line: i + 1 });
+        }
+      }
+      /* unbalanced brackets / quotes overall */
+      var stripped = code.replace(/"(\\.|[^"\\])*"/g, '""').replace(/'(\\.|[^'\\])*'/g, "''");
+      var pairs = [["(", ")"], ["[", "]"], ["{", "}"]];
+      for (i = 0; i < pairs.length; i++) {
+        var open = stripped.split(pairs[i][0]).length - 1;
+        var close = stripped.split(pairs[i][1]).length - 1;
+        if (open > close) hits.push({ id: "unclosed", score: 18, line: lines.length });
+      }
+      var dq = (code.match(/"/g) || []).length;
+      if (dq % 2 === 1) hits.push({ id: "unclosed", score: 16, line: lines.length });
+      return hits;
+    }
+
+    function classify(code, trace) {
+      var scores = {}, lines = {};
+      ERRORS.forEach(function (e) { scores[e.id] = 0; });
+      ERRORS.forEach(function (e) {
+        e.patterns.forEach(function (p) {
+          var target = p[2] === "trace" ? trace : (p[2] === "code" ? code : code + "\n" + trace);
+          if (p[0].test(target)) scores[e.id] += p[1];
+        });
+      });
+      codeHeuristics(code).forEach(function (h) {
+        scores[h.id] += h.score;
+        if (!lines[h.id]) lines[h.id] = h.line;
+      });
+      var ranked = ERRORS.map(function (e) {
+        return { err: e, score: scores[e.id], line: lines[e.id] || null };
+      }).sort(function (a, b) { return b.score - a.score; });
+      return ranked;
+    }
+
+    function extractDetail(errId, trace) {
+      var m;
+      if (errId === "name-error") {
+        m = trace.match(/name '([^']+)' is not defined/);
+        if (m) return "Python looked for a variable called \"" + m[1] + "\" and couldn't find it anywhere.";
+      }
+      if (errId === "key-error") {
+        m = trace.match(/KeyError:\s*'?([^'\n]+)'?/);
+        if (m) return "The dictionary has no key called \"" + m[1].trim() + "\".";
+      }
+      if (errId === "attribute-error") {
+        m = trace.match(/'(\w+)' object has no attribute '(\w+)'/);
+        if (m) return "A " + m[1] + " value doesn't have a ." + m[2] + " — check the type and the spelling.";
+      }
+      if (errId === "module-not-found") {
+        m = trace.match(/No module named '([^']+)'/);
+        if (m) return "Python searched everywhere for a module called \"" + m[1] + "\" and came up empty.";
+      }
+      if (errId === "missing-argument") {
+        m = trace.match(/(\w+)\(\) (missing|takes)[^\n]*/);
+        if (m) return "The call to " + m[1] + "() doesn't match how the function was defined.";
+      }
+      if (errId === "value-parse") {
+        m = trace.match(/invalid literal for int\(\) with base 10: '([^']*)'/);
+        if (m) return "int() was handed the text \"" + m[1] + "\", which isn't a whole number.";
+      }
+      return "";
+    }
+
+    /* ============================================================
+       Quiz bank — per concept, difficulty 1 (easy) .. 3 (stretch)
+       ============================================================ */
+    var QUIZ = {
+      variables: [
+        { d: 1, q: "What does this print?\n\nx = 5\nx = x + 1\nprint(x)", options: ["5", "6", "x + 1", "Error"], a: 1, why: "x = x + 1 means: take the old x (5), add 1, store 6 back into x." },
+        { d: 1, q: "Which line creates a variable holding the text Hello?", options: ["greeting = Hello", "greeting = \"Hello\"", "\"greeting\" = Hello", "greeting == \"Hello\""], a: 1, why: "Text needs quotes. Without them Python thinks Hello is another variable name." },
+        { d: 2, q: "The user types 20 at this prompt. What is type(age)?\n\nage = input(\"Age: \")", options: ["int", "float", "str", "It depends what they type"], a: 2, why: "input() always returns text (str), even if the user typed digits. Wrap it: int(input(...))." },
+        { d: 2, q: "What does this print?\n\nprint(\"5\" + \"3\")", options: ["8", "53", "Error", "5 3"], a: 1, why: "Both sides are text, so + glues them together: \"53\". Quotes make it text, not maths." },
+        { d: 3, q: "What does this print?\n\na = 10\nb = a\na = 99\nprint(b)", options: ["99", "10", "Error", "109"], a: 1, why: "b = a copies the value 10 at that moment. Changing a later doesn't change b." },
+        { d: 3, q: "Which line safely turns the text \"3.5\" into a number you can calculate with?", options: ["int(\"3.5\")", "float(\"3.5\")", "str(\"3.5\")", "num(\"3.5\")"], a: 1, why: "int() rejects decimal text. float() accepts \"3.5\" and gives 3.5." }
+      ],
+      conditionals: [
+        { d: 1, q: "Which line correctly checks whether x equals 5?", options: ["if x = 5:", "if x == 5:", "if x equals 5:", "if x := 5"], a: 1, why: "== compares (asks a question). A single = assigns (puts a value in a box)." },
+        { d: 1, q: "score is 60. What prints?\n\nif score >= 60:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")", options: ["Pass", "Fail", "Both", "Nothing"], a: 0, why: ">= means \"60 or more\", so exactly 60 passes. The boundary belongs to Pass." },
+        { d: 2, q: "w is exactly 1. Which branch runs?\n\nif 0 < w <= 1:\n    print(\"Light\")\nelif 1 < w <= 5:\n    print(\"Heavy\")\nelse:\n    print(\"Invalid\")", options: ["Light", "Heavy", "Invalid", "Error"], a: 0, why: "0 < 1 <= 1 is true: the <= includes exactly 1 in Light. Boundaries are where marks hide!" },
+        { d: 2, q: "What does this print?\n\nx = 7\nif x > 10:\n    print(\"big\")\nelif x > 5:\n    print(\"medium\")\nelse:\n    print(\"small\")", options: ["big", "medium", "small", "big and medium"], a: 1, why: "Python checks top to bottom and runs only the first true branch: 7 > 5, so \"medium\"." },
+        { d: 3, q: "A ticket is free for age < 6 or age >= 65. Who pays?\n\nage = 65", options: ["Free — 65 is included", "Pays — 65 is not under 6", "Error", "Free only on weekdays"], a: 0, why: "age >= 65 includes exactly 65, so the ticket is free. Always test the exact boundary value." },
+        { d: 3, q: "Which condition means \"x is between 10 and 20, including both ends\"?", options: ["10 < x < 20", "10 <= x <= 20", "x >= 10 or x <= 20", "10 <= x or x <= 20"], a: 1, why: "<= on both sides includes 10 and 20. Using or would match almost every number." }
+      ],
+      loops: [
+        { d: 1, q: "How many times does this print?\n\nfor i in range(3):\n    print(i)", options: ["2", "3", "4", "Forever"], a: 1, why: "range(3) gives 0, 1, 2 — three values. It stops before 3." },
+        { d: 1, q: "What is the last number printed?\n\nfor i in range(1, 5):\n    print(i)", options: ["5", "4", "1", "0"], a: 1, why: "range(1, 5) goes 1, 2, 3, 4 — the end value is never included." },
+        { d: 2, q: "What does this print?\n\ntotal = 0\nfor n in [1, 2, 3]:\n    total = total + n\nprint(total)", options: ["3", "6", "123", "0"], a: 1, why: "total accumulates: 0+1=1, 1+2=3, 3+3=6. This accumulator pattern is everywhere." },
+        { d: 2, q: "Why does this loop never end?\n\nx = 0\nwhile x < 5:\n    print(x)", options: ["while loops always run forever", "x never changes, so x < 5 stays true", "print() resets x", "5 is too big"], a: 1, why: "Nothing inside changes x. A while loop needs something that moves it toward stopping, like x = x + 1." },
+        { d: 3, q: "What does this print?\n\nfor i in range(10):\n    if i == 3:\n        break\n    print(i)", options: ["0 1 2", "0 1 2 3", "3", "0 to 9"], a: 0, why: "When i reaches 3, break exits the loop before printing, so you see 0, 1, 2." },
+        { d: 3, q: "How many stars print in total?\n\nfor i in range(3):\n    for j in range(2):\n        print(\"*\")", options: ["5", "6", "3", "2"], a: 1, why: "The inner loop runs fully (2) for each outer step (3): 3 × 2 = 6." }
+      ],
+      lists: [
+        { d: 1, q: "What does this print?\n\nfruits = [\"apple\", \"pear\", \"plum\"]\nprint(fruits[0])", options: ["pear", "apple", "plum", "Error"], a: 1, why: "Indexing starts at 0, so fruits[0] is the first item: apple." },
+        { d: 1, q: "How many items are in this list?\n\nnums = [10, 20, 30, 40]\nprint(len(nums))", options: ["3", "4", "40", "100"], a: 1, why: "len() counts items: there are 4. The last index is 3, which is len(nums) - 1." },
+        { d: 2, q: "fruits has 3 items. Which line crashes?", options: ["fruits[2]", "fruits[-1]", "fruits[3]", "fruits[0]"], a: 2, why: "Indexes go 0, 1, 2. fruits[3] is one past the end — the classic IndexError." },
+        { d: 2, q: "What does this print?\n\nnums = [1, 2]\nnums.append(3)\nprint(nums)", options: ["[1, 2]", "[1, 2, 3]", "[3, 1, 2]", "Error"], a: 1, why: ".append() adds to the end of the list: [1, 2, 3]." },
+        { d: 3, q: "What does this print?\n\nnums = [5, 10, 15, 20]\nprint(nums[1:3])", options: ["[10, 15]", "[5, 10, 15]", "[10, 15, 20]", "[15]"], a: 0, why: "A slice [1:3] takes indexes 1 and 2 — start included, end excluded." },
+        { d: 3, q: "What does this print?\n\nwords = [\"a\", \"b\"]\nwords[0] = \"z\"\nprint(words)", options: ["[\"a\", \"b\"]", "[\"z\", \"b\"]", "[\"a\", \"z\"]", "Error"], a: 1, why: "Lists are changeable: words[0] = \"z\" replaces the first item." }
+      ],
+      dicts: [
+        { d: 1, q: "What does this print?\n\nperson = {\"name\": \"Ana\", \"age\": 20}\nprint(person[\"name\"])", options: ["name", "Ana", "20", "Error"], a: 1, why: "person[\"name\"] looks up the key \"name\" and returns its value: Ana." },
+        { d: 1, q: "In {\"apple\": 3, \"pear\": 5}, what are \"apple\" and 3 called?", options: ["Index and item", "Key and value", "Name and type", "First and second"], a: 1, why: "Dictionaries store key → value pairs. You look values up by key, not by position." },
+        { d: 2, q: "person has no \"city\" key. Which line crashes?", options: ["person.get(\"city\")", "person[\"city\"]", "\"city\" in person", "len(person)"], a: 1, why: "Square brackets insist the key exists (KeyError). .get() returns None safely instead." },
+        { d: 2, q: "What does this print?\n\nd = {\"a\": 1}\nd[\"b\"] = 2\nprint(d)", options: ["{\"a\": 1}", "{\"a\": 1, \"b\": 2}", "{\"b\": 2}", "Error"], a: 1, why: "Assigning to a new key adds it: d becomes {\"a\": 1, \"b\": 2}." },
+        { d: 3, q: "What does this print?\n\nscores = {\"Ana\": 90, \"Bo\": 80}\nprint(scores.get(\"Cy\", 0))", options: ["None", "0", "KeyError", "80"], a: 1, why: ".get(key, default) returns the default 0 when the key is missing — no crash." },
+        { d: 3, q: "What does this print?\n\nd = {\"x\": 1, \"x\": 2}\nprint(d[\"x\"])", options: ["1", "2", "[1, 2]", "Error"], a: 1, why: "Keys are unique. The second \"x\" overwrites the first, so d[\"x\"] is 2." }
+      ],
+      functions: [
+        { d: 1, q: "What does this print?\n\ndef greet(name):\n    print(\"Hi\", name)\n\ngreet(\"Ana\")", options: ["Hi name", "Hi Ana", "greet", "Nothing — functions never run"], a: 1, why: "Calling greet(\"Ana\") runs the body with name = \"Ana\"." },
+        { d: 1, q: "def add(a, b): is defined. Which call is correct?", options: ["add(1)", "add(1, 2)", "add(1, 2, 3)", "add()"], a: 1, why: "The definition asks for 2 inputs, so the call must give exactly 2." },
+        { d: 2, q: "What does this print?\n\ndef double(n):\n    return n * 2\n\nprint(double(4))", options: ["4", "8", "n * 2", "None"], a: 1, why: "return sends 8 back to the caller, and print shows it." },
+        { d: 2, q: "What does this print?\n\ndef f():\n    print(\"inside\")\n\nx = f()\nprint(x)", options: ["inside, then None", "inside, then inside", "None only", "Error"], a: 0, why: "f() prints \"inside\" but returns nothing, so x is None. print ≠ return!" },
+        { d: 3, q: "What does this print?\n\ndef power(base, exp=2):\n    return base ** exp\n\nprint(power(3))", options: ["6", "9", "3", "Error — exp missing"], a: 1, why: "exp has a default value of 2, so power(3) means 3 ** 2 = 9." },
+        { d: 3, q: "x is 10 outside. What prints?\n\ndef f():\n    x = 5\n    print(x)\n\nf()\nprint(x)", options: ["5 then 5", "5 then 10", "10 then 10", "Error"], a: 1, why: "The x inside f() is a separate local variable. The outer x stays 10." }
+      ]
+    };
+
+    /* ============================================================
+       Boundary Lab drills
+       ============================================================ */
+    var DRILLS = [
+      { rules: "if 0 < w <= 1:\n    print(\"Light\")\nelif 1 < w <= 5:\n    print(\"Heavy\")\nelse:\n    print(\"Invalid\")",
+        q: "A parcel weighs exactly w = 1. What prints?",
+        options: ["Light", "Heavy", "Invalid"], a: 0,
+        why: "0 < 1 <= 1 is true — the <= pulls exactly 1.0 into Light. If the rule were w < 1, it would fall through to Heavy." },
+      { rules: "if 0 < w <= 1:\n    print(\"Light\")\nelif 1 < w <= 5:\n    print(\"Heavy\")\nelse:\n    print(\"Invalid\")",
+        q: "A parcel weighs exactly w = 5. What prints?",
+        options: ["Light", "Heavy", "Invalid"], a: 1,
+        why: "1 < 5 <= 5 is true, so Heavy. The top boundary 5 is included by <=." },
+      { rules: "if 0 < w <= 1:\n    print(\"Light\")\nelif 1 < w <= 5:\n    print(\"Heavy\")\nelse:\n    print(\"Invalid\")",
+        q: "A parcel weighs w = 0. What prints?",
+        options: ["Light", "Heavy", "Invalid"], a: 2,
+        why: "0 < 0 is false, so Light fails; Heavy fails too. Zero weight is Invalid — the strict < on the left excludes 0." },
+      { rules: "if score >= 90:\n    print(\"A\")\nelif score >= 60:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")",
+        q: "score is exactly 90. What prints?",
+        options: ["A", "Pass", "Fail"], a: 0,
+        why: ">= 90 includes 90 itself, so it's an A. Only the first true branch runs, even though score >= 60 is also true." },
+      { rules: "if score >= 90:\n    print(\"A\")\nelif score >= 60:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")",
+        q: "score is exactly 60. What prints?",
+        options: ["A", "Pass", "Fail"], a: 1,
+        why: "60 >= 60 is true, so Pass. If the rule were score > 60, exactly 60 would fail — one character changes a grade." },
+      { rules: "if age < 13:\n    print(\"Child ticket\")\nelif age < 18:\n    print(\"Teen ticket\")\nelse:\n    print(\"Adult ticket\")",
+        q: "age is exactly 13. What prints?",
+        options: ["Child ticket", "Teen ticket", "Adult ticket"], a: 1,
+        why: "13 < 13 is false, so no child ticket. 13 < 18 is true: Teen. With strict <, the boundary value moves to the next group." },
+      { rules: "if temp <= 0:\n    print(\"Freezing\")\nelif temp < 30:\n    print(\"Mild\")\nelse:\n    print(\"Hot\")",
+        q: "temp is exactly 0. What prints?",
+        options: ["Freezing", "Mild", "Hot"], a: 0,
+        why: "temp <= 0 includes 0, so Freezing. Water agrees: 0°C is freezing point." },
+      { rules: "if 0 < w <= 1:\n    print(\"Light\")\nelif 1 < w <= 5:\n    print(\"Heavy\")\nelse:\n    print(\"Invalid\")",
+        q: "A parcel weighs w = 5.01. What prints?",
+        options: ["Light", "Heavy", "Invalid"], a: 2,
+        why: "5.01 > 5, so Heavy's w <= 5 fails. Anything over the top boundary lands in else: Invalid." }
+    ];
+
+    /* ============================================================
+       Small helpers
+       ============================================================ */
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                      .replace(/"/g, "&quot;");
+    }
+    function scrollToEl(el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    /* ============================================================
+       Analyzer UI
+       ============================================================ */
+    var currentError = null;
+
+    function analyze() {
+      var code = $("codeInput").value;
+      var trace = $("traceInput").value;
+      if (!code.trim() && !trace.trim()) {
+        $("codeInput").focus();
+        $("codeInput").placeholder = "Paste something first — or tap a sample above 👆";
+        return;
+      }
+      var ranked = classify(code, trace);
+      var top = ranked[0], second = ranked[1];
+      var panel = $("resultPanel");
+
+      if (top.score <= 0) {
+        currentError = null;
+        $("errBadge").textContent = "🤔 Hmm, a new one";
+        $("confPct").textContent = "low";
+        $("confBar").style.width = "18%";
+        $("resultTitle").textContent = "We couldn't confidently name this one";
+        $("resultDetail").textContent = "That happens — Python has hundreds of errors and we teach the 14 most common beginner ones. Try pasting the full traceback (especially the last line), or check the classic trio: missing colon, = instead of ==, and indentation.";
+        $("lineCallout").style.display = "none";
+        $("whatText").textContent = "Read the last line of the traceback first: it names the error type. Then look at the line number it mentions — the bug is on that line or just above it.";
+        $("whyText").textContent = "A traceback is read bottom-up: the final line is the actual complaint, the lines above it show the path your program took to get there.";
+        $("fixedExample").textContent = "# Debugging checklist:\n# 1. Last line of traceback = error type\n# 2. Line number = where to look\n# 3. Change ONE thing, run again";
+        $("runnerUp").textContent = "";
+        $("quizConceptNote").textContent = "Meanwhile, practice your weakest concept:";
+        $("startQuizBtn").textContent = "Practice " + weakestConcept().name;
+        currentError = { concept: weakestConcept().id };
+        panel.classList.add("show");
+        $("quizPanel").classList.remove("show");
+        scrollToEl(panel);
+        return;
+      }
+
+      var err = top.err;
+      currentError = err;
+      var confidence = Math.round(55 + 43 * (top.score / (top.score + second.score + 4)));
+      confidence = Math.max(52, Math.min(98, confidence));
+
+      $("errBadge").textContent = "🔴 " + err.name;
+      $("confPct").textContent = confidence + "%";
+      $("confBar").style.width = confidence + "%";
+      $("resultTitle").textContent = err.title;
+      $("resultDetail").textContent = extractDetail(err.id, trace);
+      $("whatText").textContent = err.what;
+      $("whyText").textContent = err.why;
+      $("fixedExample").textContent = err.fixed;
+
+      /* exact line: prefer traceback line number, else heuristic line */
+      var lineNo = null;
+      var lm = trace.match(/line (\d+)/);
+      if (lm) lineNo = parseInt(lm[1], 10);
+      else if (top.line) lineNo = top.line;
+      var codeLines = code.split("\n");
+      var callout = $("lineCallout");
+      if (lineNo && codeLines[lineNo - 1] !== undefined && codeLines[lineNo - 1].trim()) {
+        callout.innerHTML = "<span class=\"ln\">Line " + lineNo + ":</span>  " + esc(codeLines[lineNo - 1]);
+        callout.style.display = "block";
+      } else if (lineNo) {
+        callout.innerHTML = "<span class=\"ln\">Look at line " + lineNo + "</span> — that's where Python stopped. The real culprit is often that line or the one just above it.";
+        callout.style.display = "block";
+      } else {
+        callout.style.display = "none";
+      }
+
+      $("runnerUp").textContent = (second.score > 0 && second.score >= top.score * 0.45)
+        ? "Second guess: " + second.err.name + " — if the fix above doesn't do it, check that one next."
+        : "";
+      $("startQuizBtn").textContent = "Check I got it — 3 quick questions";
+      $("quizConceptNote").textContent = "Concept: " + conceptById(err.concept).name;
+      panel.classList.add("show");
+      $("quizPanel").classList.remove("show");
+      scrollToEl(panel);
+    }
+
+    /* samples */
+    var chipsBox = $("sampleChips");
+    SAMPLES.forEach(function (s, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = s.label;
+      b.addEventListener("click", function () {
+        $("codeInput").value = s.code;
+        $("traceInput").value = s.trace;
+        var chips = chipsBox.querySelectorAll(".chip");
+        chips.forEach(function (c) { c.classList.remove("active"); });
+        b.classList.add("active");
+        analyze();
+      });
+      chipsBox.appendChild(b);
+    });
+    $("analyzeBtn").addEventListener("click", analyze);
+    $("clearBtn").addEventListener("click", function () {
+      $("codeInput").value = "";
+      $("traceInput").value = "";
+      $("resultPanel").classList.remove("show");
+      chipsBox.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
+      $("codeInput").focus();
+    });
+    $("heroSampleBtn").addEventListener("click", function () {
+      var first = chipsBox.querySelectorAll(".chip")[0];
+      if (first) first.click();
+    });
+
+    /* ============================================================
+       Adaptive micro-quiz
+       ============================================================ */
+    var quiz = null; /* {conceptId, asked:[], correct:0, difficulty, current} */
+    var seenQuestions = {}; /* conceptId -> {questionText: true} */
+
+    function startQuiz(conceptId) {
+      var m = conceptById(conceptId).mastery;
+      quiz = {
+        conceptId: conceptId,
+        asked: 0,
+        correct: 0,
+        difficulty: m < 40 ? 1 : (m < 70 ? 2 : 3),
+        current: null,
+        answered: false
+      };
+      /* make sure the quiz panel is visible even when launched from mastery */
+      $("resultPanel").classList.add("show");
+      if (!currentError) {
+        $("errBadge").textContent = "🎯 Practice mode";
+        $("confPct").textContent = "—";
+        $("confBar").style.width = "0%";
+        $("resultTitle").textContent = "Practicing: " + conceptById(conceptId).name;
+        $("resultDetail").textContent = "Three questions, difficulty adapts to your answers. Your mastery map updates as you go.";
+        $("lineCallout").style.display = "none";
+        $("whatText").textContent = "Answer honestly — wrong answers are information, not failure. They tell the tutor what to teach next.";
+        $("whyText").textContent = "Getting a question wrong here is the cheapest place to make that mistake. Better here than in the exam.";
+        $("fixedExample").textContent = "# Tip: predict the output BEFORE\n# looking at the options.";
+        $("runnerUp").textContent = "";
+        $("quizConceptNote").textContent = "Concept: " + conceptById(conceptId).name;
+      }
+      $("quizPanel").classList.add("show");
+      nextQuestion();
+      scrollToEl($("quizPanel"));
+    }
+
+    function pickQuestion() {
+      var pool = QUIZ[quiz.conceptId];
+      var seen = seenQuestions[quiz.conceptId] || {};
+      var fresh = pool.filter(function (q) { return !seen[q.q]; });
+      if (fresh.length === 0) { seenQuestions[quiz.conceptId] = {}; fresh = pool.slice(); }
+      /* closest difficulty to current level */
+      fresh.sort(function (a, b) {
+        return Math.abs(a.d - quiz.difficulty) - Math.abs(b.d - quiz.difficulty);
+      });
+      var best = fresh.filter(function (q) {
+        return Math.abs(q.d - quiz.difficulty) === Math.abs(fresh[0].d - quiz.difficulty);
+      });
+      return best[Math.floor(Math.random() * best.length)];
+    }
+
+    function nextQuestion() {
+      if (quiz.asked >= 3) { finishQuiz(); return; }
+      quiz.current = pickQuestion();
+      quiz.answered = false;
+      if (!seenQuestions[quiz.conceptId]) seenQuestions[quiz.conceptId] = {};
+      seenQuestions[quiz.conceptId][quiz.current.q] = true;
+
+      $("quizProgress").textContent = "Question " + (quiz.asked + 1) + " of 3 · " + conceptById(quiz.conceptId).name;
+      $("quizDifficulty").textContent = "Difficulty " + "●".repeat(quiz.current.d) + "○".repeat(3 - quiz.current.d) + " (adapts to you)";
+      $("quizQuestion").textContent = quiz.current.q;
+      $("quizFeedback").className = "feedback";
+      $("quizFeedback").innerHTML = "";
+      $("quizActions").classList.remove("show");
+
+      var box = $("quizOptions");
+      box.innerHTML = "";
+      quiz.current.options.forEach(function (opt, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt";
+        b.textContent = opt;
+        b.addEventListener("click", function () { answerQuiz(i, b); });
+        box.appendChild(b);
+      });
+    }
+
+    function answerQuiz(choice, btn) {
+      if (quiz.answered) return;
+      quiz.answered = true;
+      quiz.asked++;
+      var q = quiz.current;
+      var correct = choice === q.a;
+      if (correct) quiz.correct++;
+
+      var opts = $("quizOptions").querySelectorAll(".opt");
+      opts.forEach(function (o, i) {
+        o.disabled = true;
+        if (i === q.a) o.classList.add("correct");
+        else if (i === choice) o.classList.add("wrong");
+      });
+
+      updateMastery(quiz.conceptId, correct);
+      /* adapt difficulty */
+      if (correct) quiz.difficulty = Math.min(3, quiz.difficulty + 1);
+      else quiz.difficulty = Math.max(1, quiz.difficulty - 1);
+
+      var fb = $("quizFeedback");
+      fb.className = "feedback show " + (correct ? "good" : "bad");
+      fb.innerHTML = "<b>" + (correct ? "✅ Exactly right!" : "💡 Not quite — and that's useful.") + "</b>" + esc(q.why) +
+        "<br><span style=\"color:var(--muted);font-size:.88rem\">" + conceptById(quiz.conceptId).name +
+        " mastery is now " + Math.round(conceptById(quiz.conceptId).mastery) + "%.</span>";
+
+      $("quizNextBtn").textContent = quiz.asked >= 3 ? "See my result →" : "Next question →";
+      $("quizActions").classList.add("show");
+    }
+
+    function finishQuiz() {
+      var c = conceptById(quiz.conceptId);
+      var msg;
+      if (quiz.correct === 3) msg = "🏆 Perfect 3/3! This concept is sticking. Difficulty will start higher next time.";
+      else if (quiz.correct === 2) msg = "🎉 2 out of 3 — solid progress. The one you missed is exactly what to review.";
+      else if (quiz.correct === 1) msg = "🌱 1 out of 3. Every expert was once exactly here. One more round will help it click.";
+      else msg = "💛 0 out of 3 — and that's fine. Now the tutor knows precisely where to help. Try again; questions get gentler.";
+      $("quizProgress").textContent = "Quiz complete · " + c.name;
+      $("quizDifficulty").textContent = "Mastery: " + Math.round(c.mastery) + "%";
+      $("quizQuestion").textContent = msg;
+      $("quizOptions").innerHTML = "";
+      $("quizFeedback").className = "feedback";
+      var weak = weakestConcept();
+      $("quizNextBtn").textContent = weak.id === c.id
+        ? "Another round of " + c.name + " →"
+        : "Next weakest: " + weak.name + " →";
+      $("quizActions").classList.add("show");
+      quiz.finished = true;
+      quiz.nextConcept = weak.id;
+    }
+
+    $("quizNextBtn").addEventListener("click", function () {
+      if (!quiz) return;
+      if (quiz.finished) { startQuiz(quiz.nextConcept); return; }
+      nextQuestion();
+    });
+    $("startQuizBtn").addEventListener("click", function () {
+      startQuiz(currentError ? currentError.concept : weakestConcept().id);
+    });
+
+    /* ============================================================
+       Mastery dashboard
+       ============================================================ */
+    function renderMastery() {
+      var grid = $("masteryGrid");
+      grid.innerHTML = "";
+      CONCEPTS.forEach(function (c) {
+        var card = document.createElement("div");
+        card.className = "m-card";
+        card.innerHTML =
+          "<div class=\"m-top\"><h3>" + c.icon + " " + esc(c.name) + "</h3>" +
+          "<span class=\"m-pct\">" + Math.round(c.mastery) + "%</span></div>" +
+          "<div class=\"bar\"><i style=\"width:" + Math.round(c.mastery) + "%\"></i></div>" +
+          "<span class=\"m-level\">" + levelLabel(c.mastery) + "</span>";
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-ghost";
+        b.textContent = "Practice 3 questions";
+        b.addEventListener("click", function () { startQuiz(c.id); });
+        card.appendChild(b);
+        grid.appendChild(card);
+      });
+      var weak = weakestConcept();
+      if (totalAnswered === 0) {
+        $("recommendText").innerHTML = "<strong>Start anywhere:</strong> all concepts begin at the same 20% baseline. " +
+          "Answer a few questions and this recommendation becomes personal — it will always point at your weakest concept.";
+      } else {
+        $("recommendText").innerHTML = "<strong>Recommended next:</strong> " + weak.icon + " " + esc(weak.name) +
+          " (" + Math.round(weak.mastery) + "% mastery). It's your weakest concept right now, " +
+          "so 3 questions here will move your overall progress the most.";
+      }
+      $("recommendBtn").textContent = "Practice " + weak.name;
+    }
+    $("recommendBtn").addEventListener("click", function () { startQuiz(weakestConcept().id); });
+
+    /* ============================================================
+       Boundary Lab
+       ============================================================ */
+    var drill = { idx: 0, score: 0, streak: 0, answered: false, finished: false };
+
+    function renderDrill() {
+      var d = DRILLS[drill.idx];
+      drill.answered = false;
+      $("drillPos").textContent = (drill.idx + 1) + " / " + DRILLS.length;
+      $("drillScore").textContent = drill.score + " / " + DRILLS.length;
+      $("drillStreak").textContent = drill.streak + " 🔥";
+      $("drillRules").textContent = d.rules;
+      $("drillQuestion").textContent = d.q;
+      $("drillFeedback").className = "feedback";
+      $("drillFeedback").innerHTML = "";
+      $("drillActions").classList.remove("show");
+      var box = $("drillOptions");
+      box.innerHTML = "";
+      d.options.forEach(function (opt, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt";
+        b.textContent = "\u2192 " + opt;
+        b.addEventListener("click", function () { answerDrill(i); });
+        box.appendChild(b);
+      });
+    }
+
+    function answerDrill(choice) {
+      if (drill.answered || drill.finished) return;
+      drill.answered = true;
+      var d = DRILLS[drill.idx];
+      var correct = choice === d.a;
+      if (correct) { drill.score++; drill.streak++; }
+      else drill.streak = 0;
+      updateMastery("conditionals", correct);
+      $("drillScore").textContent = drill.score + " / " + DRILLS.length;
+      $("drillStreak").textContent = drill.streak + " 🔥";
+      var opts = $("drillOptions").querySelectorAll(".opt");
+      opts.forEach(function (o, i) {
+        o.disabled = true;
+        if (i === d.a) o.classList.add("correct");
+        else if (i === choice) o.classList.add("wrong");
+      });
+      var fb = $("drillFeedback");
+      fb.className = "feedback show " + (correct ? "good" : "bad");
+      fb.innerHTML = "<b>" + (correct ? "✅ Boundary nailed!" : "💡 The boundary got you — classic.") + "</b>" + esc(d.why);
+      $("drillNextBtn").textContent = drill.idx >= DRILLS.length - 1 ? "See my score →" : "Next drill →";
+      $("drillActions").classList.add("show");
+    }
+
+    $("drillNextBtn").addEventListener("click", function () {
+      if (drill.finished) {
+        drill = { idx: 0, score: 0, streak: 0, answered: false, finished: false };
+        renderDrill();
+        return;
+      }
+      if (drill.idx >= DRILLS.length - 1) {
+        drill.finished = true;
+        var pct = Math.round(100 * drill.score / DRILLS.length);
+        $("drillQuestion").textContent = drill.score === DRILLS.length
+          ? "🏆 Perfect " + drill.score + "/" + DRILLS.length + "! Boundaries fear you now."
+          : "You scored " + drill.score + "/" + DRILLS.length + " (" + pct + "%). " +
+            (pct >= 60 ? "Good instincts — one more run to make it automatic." : "Boundaries are sneaky; that's why we drill them. Run it again!");
+        $("drillOptions").innerHTML = "";
+        $("drillFeedback").className = "feedback";
+        $("drillNextBtn").textContent = "↻ Run the Boundary Lab again";
+        $("drillActions").classList.add("show");
+        return;
+      }
+      drill.idx++;
+      renderDrill();
+    });
+
+    /* ============================================================
+       Study plan generator
+       ============================================================ */
+    var CONF_LABELS = ["", "😰 Lost", "😐 Shaky", "🙂 OK", "😊 Confident", "😎 Solid"];
+    var PLAN_TASKS = {
+      variables:    ["Re-read: assignment, types, int()/float()/str() conversions", "Write 3 tiny programs using input() + conversion", "Error journal: paste a TypeError/ValueError into the analyzer above"],
+      conditionals: ["Re-read: if/elif/else, == vs =, and/or", "Boundary Lab run — aim for 8/8", "Write a grade/ticket classifier and test every boundary value"],
+      loops:        ["Re-read: for + range(), while + updating the variable", "Accumulator drills: sum, count, average of a list", "Trace 2 loops on paper, line by line, before running them"],
+      lists:        ["Re-read: indexing from 0, len(), append, slicing", "Write code to find max/min/sum without built-ins", "Deliberately cause an IndexError, then fix it with len() - 1"],
+      dicts:        ["Re-read: key → value, .get() vs square brackets", "Build a word-counter or grade-book dictionary", "Practice: update, add and safely look up missing keys"],
+      functions:    ["Re-read: def, parameters, return vs print", "Turn yesterday's script into 2–3 small functions", "Test each function with 3 inputs, including an edge case"]
+    };
+
+    function buildConfRows() {
+      var box = $("confRows");
+      box.innerHTML = "";
+      CONCEPTS.forEach(function (c) {
+        var row = document.createElement("div");
+        row.className = "conf-row";
+        var lab = document.createElement("label");
+        lab.textContent = c.icon + " " + c.name;
+        lab.setAttribute("for", "conf-" + c.id);
+        var val = document.createElement("span");
+        val.className = "conf-val";
+        val.id = "confval-" + c.id;
+        val.textContent = CONF_LABELS[3];
+        var slider = document.createElement("input");
+        slider.type = "range";
+        slider.min = "1"; slider.max = "5"; slider.step = "1"; slider.value = "3";
+        slider.id = "conf-" + c.id;
+        slider.addEventListener("input", function () {
+          val.textContent = CONF_LABELS[parseInt(slider.value, 10)];
+        });
+        row.appendChild(lab);
+        row.appendChild(val);
+        row.appendChild(slider);
+        box.appendChild(row);
+      });
+    }
+
+    function generatePlan() {
+      var dateVal = $("examDate").value;
+      var out = $("planOut");
+      if (!dateVal) { $("examDate").focus(); return; }
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var exam = new Date(dateVal + "T00:00:00");
+      var diffDays = Math.round((exam - today) / 86400000);
+      if (diffDays < 0) {
+        $("planEmpty").style.display = "none";
+        out.className = "plan-out show";
+        out.innerHTML = "<div class=\"plan-summary\">📅 That date is in the past — pick your upcoming exam date and we'll build the plan.</div>";
+        return;
+      }
+      var sessions = Math.max(1, Math.min(diffDays, 31));
+
+      /* priority: weak mastery + low confidence = study first & most */
+      var ranked = CONCEPTS.map(function (c) {
+        var conf = parseInt($("conf-" + c.id).value, 10);
+        return { c: c, conf: conf, priority: (100 - c.mastery) * 0.65 + (5 - conf) * 12 };
+      }).sort(function (a, b) { return b.priority - a.priority; });
+
+      /* weakest topics recur most often */
+      var pattern = [0, 1, 2, 0, 3, 1, 4, 0, 2, 5, 1, 3];
+      var dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      var monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+      var html = "<div class=\"plan-summary\">🎯 " + sessions + (sessions === 1 ? " study day" : " study days") +
+        " until your exam. Biggest focus: <strong>" + esc(ranked[0].c.name) + "</strong> and <strong>" +
+        esc(ranked[1].c.name) + "</strong> — your weakest areas get the most days. ~45 minutes a day beats one panicked all-nighter.</div>";
+
+      for (var i = 0; i < sessions; i++) {
+        var d = new Date(today.getTime() + i * 86400000);
+        var when = dayNames[d.getDay()] + " " + monthNames[d.getMonth()] + " " + d.getDate();
+        var isLast = (i === sessions - 1) && sessions > 1;
+        if (isLast) {
+          html += "<div class=\"day exam-day\"><div class=\"when\">Day " + (i + 1) + "<span>" + when + "</span></div>" +
+            "<div><h4>🏁 Mock exam + error journal</h4><ul>" +
+            "<li>Do one past-paper-style set under timed conditions</li>" +
+            "<li>For every mistake, paste the error into the analyzer and note the fix</li>" +
+            "<li>Light review of " + esc(ranked[0].c.name) + " only — then rest. Sleep is a study technique.</li>" +
+            "</ul></div></div>";
+        } else {
+          var item = ranked[pattern[i % pattern.length] % ranked.length];
+          var tasks = PLAN_TASKS[item.c.id];
+          html += "<div class=\"day\"><div class=\"when\">Day " + (i + 1) + "<span>" + when + "</span></div>" +
+            "<div><h4>" + item.c.icon + " " + esc(item.c.name) +
+            " <span style=\"color:var(--muted);font-size:.82rem;font-weight:700\">(mastery " + Math.round(item.c.mastery) +
+            "%, confidence " + item.conf + "/5)</span></h4><ul>" +
+            "<li>" + esc(tasks[0]) + "</li><li>" + esc(tasks[1]) + "</li><li>" + esc(tasks[2]) + "</li>" +
+            "<li>Finish with a 3-question quiz on " + esc(item.c.name) + " (mastery map above)</li>" +
+            "</ul></div></div>";
+        }
+      }
+      if (diffDays > 31) {
+        html += "<p style=\"color:var(--muted);font-size:.9rem;margin-top:12px\">Showing the first 31 days — regenerate later as your mastery changes and the plan will re-prioritize.</p>";
+      }
+      $("planEmpty").style.display = "none";
+      out.className = "plan-out show";
+      out.innerHTML = html;
+      scrollToEl(out);
+    }
+    $("planBtn").addEventListener("click", generatePlan);
+
+    /* ---------- init ---------- */
+    (function init() {
+      renderMastery();
+      renderDrill();
+      buildConfRows();
+      var d = new Date(Date.now() + 7 * 86400000);
+      var iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      $("examDate").value = iso;
+      var t = new Date();
+      $("examDate").min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+    })();
+    </script>
+  </body>
+</html>
